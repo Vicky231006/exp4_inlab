@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>Student System</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+height:100vh;
+background:#0f172a;
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+}
+
+.container{
+width:420px;
+padding:35px;
+border-radius:20px;
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(18px);
+border:1px solid rgba(255,255,255,0.1);
+box-shadow:0 20px 50px rgba(0,0,0,0.6);
+text-align:center;
+}
+
+h1{
+margin-bottom:25px;
+font-weight:600;
+}
+
+.btn{
+width:100%;
+padding:13px;
+margin:10px 0;
+border:none;
+border-radius:12px;
+background:rgba(255,255,255,0.08);
+color:white;
+cursor:pointer;
+transition:0.25s;
+font-size:14px;
+}
+
+.btn:hover{
+background:rgba(255,255,255,0.15);
+transform:translateY(-2px);
+}
+
+.primary{
+background:linear-gradient(135deg,#6366f1,#22c55e);
+}
+
+.primary:hover{
+box-shadow:0 10px 20px rgba(0,0,0,0.4);
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Student Dashboard</h1>
+
+<button class="btn primary" onclick="window.location.href='/about'">View Student</button>
+
+<button class="btn primary" onclick="window.location.href='/contact'">Contact Info</button>
+
+<button class="btn primary" onclick="registerStudent()">Register Student</button>
+
+<button class="btn primary" onclick="updateStudent()">Update Student</button>
+
+</div>
+
+<script>
+function registerStudent(){
+fetch("/register",{method:"POST"})
+.then(res=>res.text())
+.then(data=>alert(data))
+}
+
+function updateStudent(){
+fetch("/update",{method:"PUT"})
+.then(res=>res.text())
+.then(data=>alert(data))
+}
+</script>
+
+</body>
+</html>
