@@ -82,18 +82,94 @@ box-shadow:0 10px 20px rgba(0,0,0,0.4);
 
 </div>
 
+<!-- Modal popup styles & markup -->
+<style>
+/* Modal overlay */
+.modal.hidden{display:none}
+.modal{
+	position:fixed;
+	inset:0;
+	display:flex;
+	align-items:center;
+	justify-content:center;
+	background:rgba(2,6,23,0.6);
+	z-index:9999;
+}
+.modal-content{
+	width:320px;
+	background:#0b1220;
+	color:#fff;
+	padding:18px 20px;
+	border-radius:12px;
+	box-shadow:0 12px 30px rgba(2,6,23,0.6);
+	text-align:left;
+}
+.modal-content h3{margin:0 0 8px 0;font-size:18px}
+.modal-content p{margin:0 0 12px 0;line-height:1.35}
+.modal-content .actions{display:flex;justify-content:flex-end}
+.modal-content button{padding:8px 12px;border-radius:8px;border:none;cursor:pointer}
+.modal.success .modal-content{border-left:6px solid #16a34a}
+.modal.info .modal-content{border-left:6px solid #3b82f6}
+.modal.error .modal-content{border-left:6px solid #ef4444}
+</style>
+
+<div id="modal" class="modal hidden" aria-hidden="true">
+	<div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+		<h3 id="modal-title">Notice</h3>
+		<p id="modal-message">Message from server will appear here.</p>
+		<div class="actions">
+			<button id="modal-close">Close</button>
+		</div>
+	</div>
+</div>
+
 <script>
-function registerStudent(){
-fetch("/register",{method:"POST"})
-.then(res=>res.text())
-.then(data=>alert(data))
+// Helper to call endpoint and display server message in a popup
+const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modal-title');
+const modalMessage = document.getElementById('modal-message');
+const modalClose = document.getElementById('modal-close');
+let autoCloseTimer = null;
+
+function showPopup(message, type = 'info'){
+	// type: 'success' | 'info' | 'error'
+	modal.classList.remove('hidden','success','info','error');
+	modal.classList.add(type);
+	modal.setAttribute('aria-hidden','false');
+	modalTitle.textContent = type === 'success' ? 'Success' : type === 'error' ? 'Error' : 'Info';
+	modalMessage.textContent = message;
+
+	// focus close for accessibility
+	modalClose.focus();
+
+	// auto-hide after 4s
+	if (autoCloseTimer) clearTimeout(autoCloseTimer);
+	autoCloseTimer = setTimeout(hidePopup, 4000);
 }
 
-function updateStudent(){
-fetch("/update",{method:"PUT"})
-.then(res=>res.text())
-.then(data=>alert(data))
+function hidePopup(){
+	modal.classList.add('hidden');
+	modal.setAttribute('aria-hidden','true');
+	if (autoCloseTimer) { clearTimeout(autoCloseTimer); autoCloseTimer = null }
 }
+
+modalClose.addEventListener('click', hidePopup);
+modal.addEventListener('click', (e)=>{ if (e.target === modal) hidePopup(); });
+
+async function callEndpoint(path, method, type){
+	try{
+		const res = await fetch(path, { method });
+		let payload;
+		try{ payload = await res.json(); } catch(e){ const text = await res.text(); payload = { message: text }; }
+		const message = payload && payload.message ? payload.message : 'No message from server';
+		showPopup(message, type);
+	}catch(err){
+		showPopup('Request failed: ' + err.message, 'error');
+	}
+}
+
+function registerStudent(){ callEndpoint('/register','POST','success') }
+function updateStudent(){ callEndpoint('/update','PUT','info') }
 </script>
 
 </body>

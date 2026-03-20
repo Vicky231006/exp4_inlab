@@ -67,7 +67,7 @@ app.get("/contact" , (req , res) => {
 app.post("/register" , (req , res) => {
 
     // simulate adding new student (or updating existing)
-    const { name , rollNo , course , email } = req.body || {}
+    const { name , rollNo , course , email } = req.body || {};
 
     if (name && rollNo && course && email) {
         student = { name , rollNo , course , email }
@@ -82,14 +82,15 @@ app.post("/register" , (req , res) => {
 
 // ✅ 5. UPDATE
 app.put("/update" , (req , res) => {
+    // 1. Match the variable names to your JSON keys (all lowercase)
+    const { name, rollno, course, email, phone_number } = req.body || {};
 
-    const { name , rollNo , course , email } = req.body || {}
-
-    // update only provided fields
+    // 2. Update the student object using the new variables
     if (name) student.name = name
-    if (rollNo) student.rollNo = rollNo
+    if (rollno) student.rollNo = rollno // Updates the hardcoded rollNo with the new rollno
     if (course) student.course = course
     if (email) student.email = email
+    if (phone_number) student.phone_number = phone_number
 
     res.status(200).json({
         message : "Student Information Updated",
